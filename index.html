@@ -108,6 +108,15 @@
 .replay-video{margin-top:16px;padding:clamp(13px,2.1vw,22px);background:#fffaf2;border:1px solid #dfc5ac;border-radius:14px}
 .replay-video h3{margin:5px 0 4px}.replay-video p:not(.eyebrow){color:var(--muted);font-size:.92rem}.replay-video .btn{margin-top:10px}
 @media(max-width:760px){.replay-grid{grid-template-columns:minmax(0,1fr);margin-top:16px}.replay-gallery{gap:7px}}
+.registration .btn.primary{min-height:50px;padding:9px 14px;font-size:1.1rem;font-weight:900;line-height:1.3}
+@media(prefers-reduced-motion:no-preference){
+  .registration .btn.primary.signup-pulse{animation:signup-pulse 1.4s ease-out 3}
+}
+@keyframes signup-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgb(247 110 56 / 0)}
+  28%{box-shadow:0 0 0 4px rgb(247 110 56 / .48)}
+  68%{box-shadow:0 0 0 7px rgb(247 110 56 / .06)}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -164,7 +173,7 @@
           <ul role="list">
             <li><span class="award-mark" aria-hidden="true"></span><span>2025 Alibaba.com 亞太全球之星先鋒獎</span></li>
             <li><span class="award-mark" aria-hidden="true"></span><span>2024 Alibaba.com 跨境電商達人</span></li>
-            <li><span class="award-mark" aria-hidden="true"></span><span>台灣阿里巴巴真牛獎</span></li>
+            <li><span class="award-mark" aria-hidden="true"></span><span>2025 台灣阿里巴巴真牛獎</span></li>
           </ul>
         </div>
       </article>
@@ -302,7 +311,15 @@
     if (featured.tentative) $('hero-status').textContent = '日期暫定';
     $('hero-meta').hidden = false;
   }
+  const signupAttention = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .6) continue;
+      entry.target.classList.add('signup-pulse');
+      observer.unobserve(entry.target);
+    }
+  }, {threshold: .6});
   function draw() {
+    signupAttention.disconnect();
     const matched = items.filter(item => (!$('month').value || item.date.startsWith($('month').value)) && (!$('region').value || item.region === $('region').value) && (!$('session').value || item.id === $('session').value));
     const results = document.createDocumentFragment();
     for (const item of matched) {
@@ -325,6 +342,7 @@
         link.className = 'btn primary'; link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = '立即報名 ↗';
         link.setAttribute('aria-label',`報名：${item.title}，${m} 月 ${d} 日（另開視窗）`);
         row.querySelector('.pending').replaceWith(link);
+        signupAttention.observe(link);
       }
       results.append(row);
     }
